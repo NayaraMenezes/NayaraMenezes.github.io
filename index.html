@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu Catálogo de Livros</title>
+<style>
+:root{--ink:#243247;--muted:#65748b;--line:#e2e8f0;--blue:#1d4e89;--pale:#f4f7fb;--green:#16734a}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#163b66,#28659b);color:white;padding:28px max(20px,calc((100% - 1200px)/2))}
+header h1{margin:0 0 5px;font-size:clamp(25px,4vw,36px)}header p{margin:0;color:#e1edf8}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #20344d0a}
+.stat strong{display:block;font-size:27px;color:var(--blue)}.stat span{color:var(--muted);font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:14px}.toolbar input{flex:1;min-width:200px}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;background:white;min-width:0}
+button,.filelabel{border:0;border-radius:8px;padding:10px 14px;font:600 14px system-ui;cursor:pointer;background:var(--blue);color:white}
+button.secondary,.filelabel{background:#e8eef6;color:#24415f}button.danger{background:#fff0f0;color:#a52a2a}button:hover,.filelabel:hover{filter:brightness(.97)}
+.panel{padding:0;overflow:hidden}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:#f0f4f9;color:#42536a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}td input,td select{width:100%;padding:7px 8px}td.title input{min-width:180px}td.author input{min-width:165px}td.notes input{min-width:140px}.check{width:68px} .check select{min-width:76px}
+.rowactions{white-space:nowrap}.rowactions button{padding:7px 9px;font-size:12px}
+.empty{text-align:center;padding:35px;color:var(--muted)}.foot{color:var(--muted);font-size:12px;margin:14px 2px}
+.notice{background:#eef7f2;border:1px solid #cde9d8;color:#245c3e;padding:10px 13px;border-radius:9px;margin-bottom:15px;font-size:13px}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.toolbar>*{width:100%}}
+</style></head>
+<body>
+<header><h1>📚 Meu Catálogo de Livros</h1><p>Organize sua biblioteca, edite os dados e acompanhe suas leituras.</p></header>
+<main>
+<div class="stats"><div class="stat"><strong id="total">30</strong><span>Livros cadastrados</span></div><div class="stat"><strong id="readCount">0</strong><span>Livros lidos</span></div><div class="stat"><strong id="pendingCount">30</strong><span>Ainda não lidos</span></div></div>
+<div class="notice">As alterações são salvas automaticamente neste navegador. Para levar seus dados a outro dispositivo, use “Exportar catálogo”.</div>
+<div class="toolbar">
+<input id="search" placeholder="Buscar por título, autor ou gênero…" aria-label="Buscar">
+<select id="filter"><option value="todos">Todos os livros</option><option value="Não">Não lidos</option><option value="Sim">Lidos</option></select>
+<button id="add">＋ Adicionar livro</button><button class="secondary" id="export">Exportar catálogo</button>
+<label class="filelabel" for="importFile">Importar catálogo</label><input id="importFile" type="file" accept="application/json" hidden>
+<button class="secondary" id="csv">Baixar CSV</button>
+</div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>#</th><th>Título</th><th>Autor</th><th>Gênero / categoria</th><th>Status</th><th>Data da leitura</th><th>Observações</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden>Nenhum livro encontrado.</div></div>
+<p class="foot">Catálogo inicial transcrito das duas fotografias. Revise títulos e autores quando necessário. O Vade Mecum está listado separadamente abaixo.</p>
+<div class="panel" style="padding:16px;margin-top:16px"><h3 style="margin:0 0 8px">Obra de referência</h3><strong>Vade Mecum Compacto de Direito</strong> — Equipe Rideel, 23ª edição (2025), Editora Rideel.</div>
+</main>
+<script>
+const initial=[{"title": "1984", "author": "George Orwell", "genre": "Distopia / ficção política", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "A Metamorfose", "author": "Franz Kafka", "genre": "Novela / literatura clássica", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "A Revolução dos Bichos", "author": "George Orwell", "genre": "Fábula política / sátira", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "A Terra dos Meninos Pelados", "author": "Graciliano Ramos", "genre": "Literatura infantil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne da Ilha", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne de Avonlea", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne de Green Gables", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne de Ingleside", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne de Windy Poplars", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Anne e a Casa dos Sonhos", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Angústia", "author": "Graciliano Ramos", "genre": "Romance / literatura brasileira", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Auto da Compadecida", "author": "Ariano Suassuna", "genre": "Teatro / comédia", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "Canção para Ninar Menino Grande", "author": "Conceição Evaristo", "genre": "Romance / literatura brasileira", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Carta à Minha Filha", "author": "Maya Angelou", "genre": "Ensaio / autobiografia", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Divina Comédia", "author": "Dante Alighieri", "genre": "Poema épico", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Ensaio sobre a Cegueira", "author": "José Saramago", "genre": "Romance / literatura portuguesa", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "O Conto de Natal", "author": "Charles Dickens", "genre": "Novela / literatura clássica", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "O Escaravelho do Diabo", "author": "Lúcia Machado de Almeida", "genre": "Mistério / literatura juvenil", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "O Evangelho Segundo Jesus Cristo", "author": "José Saramago", "genre": "Romance / literatura portuguesa", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "O Menino que Descobriu o Vento", "author": "William Kamkwamba e Bryan Mealer", "genre": "Memórias / biografia", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "O Processo", "author": "Franz Kafka", "genre": "Romance / literatura clássica", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "O Tempo e o Vento: O Continente", "author": "Erico Verissimo", "genre": "Romance histórico", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Oliver Twist", "author": "Charles Dickens", "genre": "Romance / literatura clássica", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Rilla de Ingleside", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "São Bernardo", "author": "Graciliano Ramos", "genre": "Romance / literatura brasileira", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Até as Estrelas Parecem Solitárias", "author": "Maya Angelou", "genre": "Ensaio / autobiografia", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Não Trocaria Minha Jornada por Nada", "author": "Maya Angelou", "genre": "Ensaio / autobiografia", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Um Conto de Duas Cidades", "author": "Charles Dickens", "genre": "Romance histórico", "photo": "Foto 1", "read": "Não", "date": "", "notes": ""}, {"title": "Vale do Arco-Íris", "author": "Lucy Maud Montgomery", "genre": "Romance / ficção juvenil", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}, {"title": "Vidas Secas", "author": "Graciliano Ramos", "genre": "Romance / literatura brasileira", "photo": "Foto 2", "read": "Não", "date": "", "notes": ""}];
+const key='meuCatalogoLivros_v1';
+let books=load();
+function load(){try{const x=localStorage.getItem(key);return x?JSON.parse(x):initial.map(x=>({...x}));}catch(e){return initial.map(x=>({...x}));}}
+function save(){localStorage.setItem(key,JSON.stringify(books));updateStats();}
+function updateStats(){const n=books.filter(b=>b.read==='Sim').length;document.getElementById('total').textContent=books.length;document.getElementById('readCount').textContent=n;document.getElementById('pendingCount').textContent=books.length-n;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=document.getElementById('search').value.toLocaleLowerCase('pt-BR'),f=document.getElementById('filter').value;
+ const visible=books.map((b,i)=>({...b,_i:i})).filter(b=>(f==='todos'||b.read===f)&&[b.title,b.author,b.genre,b.notes].join(' ').toLocaleLowerCase('pt-BR').includes(q));
+ const tbody=document.getElementById('rows');tbody.innerHTML='';
+ visible.forEach((b,j)=>{const tr=document.createElement('tr');tr.innerHTML=`
+ <td>${b._i+1}</td>
+ <td class="title"><input aria-label="Título" data-i="${b._i}" data-k="title" value="${esc(b.title)}"></td>
+ <td class="author"><input aria-label="Autor" data-i="${b._i}" data-k="author" value="${esc(b.author)}"></td>
+ <td><input aria-label="Gênero" data-i="${b._i}" data-k="genre" value="${esc(b.genre)}"></td>
+ <td class="check"><select data-i="${b._i}" data-k="read"><option ${b.read!=='Sim'?'selected':''}>Não</option><option ${b.read==='Sim'?'selected':''}>Sim</option></select></td>
+ <td><input type="date" aria-label="Data da leitura" data-i="${b._i}" data-k="date" value="${esc(b.date)}"></td>
+ <td class="notes"><input aria-label="Observações" data-i="${b._i}" data-k="notes" value="${esc(b.notes)}"></td>
+ <td class="rowactions"><button class="danger" data-delete="${b._i}" title="Excluir livro">Excluir</button></td>`;
+ tbody.appendChild(tr);});
+ document.getElementById('empty').hidden=visible.length>0;
+ tbody.querySelectorAll('[data-i]').forEach(el=>{el.addEventListener('change',e=>{const i=+e.target.dataset.i,k=e.target.dataset.k;books[i][k]=e.target.value;if(k==='read'&&e.target.value==='Não')books[i].date='';save();render();});if(el.tagName==='INPUT'&&el.type!=='date')el.addEventListener('input',e=>{books[+e.target.dataset.i][e.target.dataset.k]=e.target.value;save();});});
+ tbody.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{const i=+btn.dataset.delete;if(confirm('Excluir “'+books[i].title+'” do catálogo?')){books.splice(i,1);save();render();}}));
+ updateStats();
+}
+document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);
+document.getElementById('add').addEventListener('click',()=>{books.push({title:'Novo livro',author:'',genre:'',photo:'',read:'Não',date:'',notes:''});save();render();const inputs=document.querySelectorAll('[data-k="title"]');inputs[inputs.length-1]?.focus();});
+document.getElementById('export').addEventListener('click',()=>download('meu_catalogo_de_livros.json',JSON.stringify(books,null,2),'application/json'));
+document.getElementById('csv').addEventListener('click',()=>{const cols=['title','author','genre','read','date','notes'];const rows=[['Título','Autor','Gênero','Lido?','Data da leitura','Observações'],...books.map(b=>cols.map(k=>b[k]||''))];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('meu_catalogo_de_livros.csv','\ufeff'+csv,'text/csv;charset=utf-8');});
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+document.getElementById('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(x=>x&&typeof x.title==='string'))throw Error();if(confirm('A importação substituirá o catálogo atual. Continuar?')){books=data;save();render();}}catch(err){alert('Arquivo inválido. Selecione um JSON exportado por esta página.');}e.target.value='';});
+render();
+</script></body></html>
